@@ -98,3 +98,26 @@ test('survives a server restart', () => {
   const g2 = new Game({ clues: defaultClues, saved: JSON.parse(JSON.stringify(game)) });
   assert.equal(g2.g.sides[a.id].score, 600); assert.ok(g2.resume(a.id, a.token)); assert.equal(g2.resume('__proto__', undefined), null);
 });
+test('board editor: reopens chosen boxes, reverses only their points, and can itself be undone', () => {
+  const { game, h, ps: [a, b], wait, find, buzz, score } = setup(); h('start');
+  const first = game.g.control, p1 = find(false); h('pick', p1); h('open'); buzz(a); h('judge', { ok: false }); buzz(b); h('judge', { ok: true }); h('back');
+  const p2 = find(false); h('pick', p2); h('open'); buzz(a); h('judge', { ok: true }); h('back');
+  h('score', { side: b.id, value: score(b) + 50 });
+  const v1 = (p1.r + 1) * 200, v2 = (p2.r + 1) * 200, cells = game.g.boards[0].cells;
+  assert.deepEqual([score(a), score(b), game.g.control], [v2 - v1, v1 + 50, a.id]);
+  h('undoBoxes', { round: 0, boxes: [p1] });
+  assert.deepEqual([score(a), score(b), game.g.control], [v2, 50, a.id]);
+  assert.equal(cells[p1.c][p1.r].used, false); assert.equal(cells[p2.c][p2.r].used, true);
+  h('undo'); assert.deepEqual([score(a), score(b)], [v2 - v1, v1 + 50]);
+  h('undoBoxes', { round: 0, boxes: [p1, p2] });
+  assert.deepEqual([score(a), score(b), game.g.control], [0, 50, first]);
+  assert.throws(() => h('undoBoxes', { round: 0, boxes: [p1] })); assert.throws(() => h('undoBoxes', { round: 1, boxes: [p1] }));
+  h('pick', p1); wait(600); h('open'); buzz(a); h('judge', { ok: true }); assert.equal(score(a), v1);
+});
+test('board editor: daily double bets, the clue being played, and an earlier board', () => {
+  const { game, h, find, score } = setup(); h('start');
+  const dd = find(true), own = game.players[game.g.control]; h('pick', dd); h('wager', { side: own.id, amount: 700 }); h('ddShow'); h('ddClock'); h('judge', { ok: false }); assert.equal(score(own), -700);
+  h('undoBoxes', { round: 0, boxes: [dd] }); assert.equal(score(own), 0); assert.equal(game.g.phase, 'board'); assert.ok(game.g.boards[0].cells[dd.c][dd.r].dd);
+  h('pick', dd); h('wager', { side: own.id, amount: 300 }); h('ddShow'); h('ddClock'); h('judge', { ok: true }); h('nextRound');
+  const ctl = game.g.control; h('undoBoxes', { round: 0, boxes: [dd] }); assert.equal(score(own), 0); assert.equal(game.g.control, ctl); assert.equal(game.g.round, 1);
+});

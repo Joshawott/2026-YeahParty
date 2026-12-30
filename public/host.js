@@ -80,8 +80,29 @@ function person(p) {
     h('button.bad', { onclick: close(() => ask(`Remove ${p.name}?`, { note: S.mode === 'solo' ? 'Their score goes too. This can\'t be undone.' : 'They can join again with the same link.', ok: 'Remove', danger: true }, () => act('remove', { id: p.id }))) }, 'Remove from game'), h('button', { onclick: () => d.close() }, 'Close')));
   d.showModal();
 }
+// ---------- contingency board editor ----------
+let fixing = false, fixRound = 0, fixPicks = new Set();
+const VALUES = [[200, 400, 600, 800, 1000], [400, 800, 1200, 1600, 2000]];
+function fixTab() {
+  const boards = S.host.boards; fixRound = Math.min(fixRound, boards.length - 1);
+  const b = boards[fixRound], box = (k) => { const [c, r] = k.split('-'); return b.cells[c][r]; };
+  for (const k of fixPicks) if (!box(k).used) fixPicks.delete(k);
+  const change = {}; for (const k of fixPicks) for (const l of box(k).log) change[l.side] = (change[l.side] ?? 0) - l.delta;
+  const moved = S.sides.filter((s) => change[s.id]), n = fixPicks.size, some = b.cells.flat().some((x) => x.used);
+  const swap = (i) => { fixRound = i; fixPicks.clear(); render(); };
+  return [h('div.row', {}, h('h2.grow', {}, 'Contingency board editor'), h('button', { onclick: () => { fixing = false; render(); } }, 'Close')),
+    h('p.dim', {}, some ? 'Tap the boxes to undo. They go back on the board and every point they gave or took is reversed.' : 'No boxes have been played on this board yet.'),
+    boards.length > 1 && h('div.two', {}, [0, 1].map((i) => h('button', { class: fixRound === i ? 'good' : '', onclick: () => swap(i) }, `Board ${i + 1}`))),
+    h('div.grid.fix', {}, b.categories.map((x) => h('div.cat', {}, x)), VALUES[fixRound].map((v, r) => b.categories.map((x, c) => { const k = `${c}-${r}`, on = fixPicks.has(k); return h('button', { class: on ? 'on' : '', disabled: !b.cells[c][r].used, 'aria-pressed': String(on), 'aria-label': `${x} for ${v}`, onclick: () => { on ? fixPicks.delete(k) : fixPicks.add(k); render(); } }, v); }))),
+    n > 0 && h('div.card', {}, h('h2', {}, 'Score changes'), moved.length ? moved.map((s) => h('div.row', {}, h('span.grow', {}, s.name), h('span', {}, `${money(s.score)} → `, h('b', {}, money(s.score + change[s.id]))))) : h('p', {}, 'None. Nobody won or lost points on these.')),
+    n > 0 && fixRound < S.round && h('p.dim', {}, 'The game has moved on from this board, so this only fixes the scores.'),
+    h('button.gold', { class: 'huge stick', disabled: !n, onclick: () => { const boxes = [...fixPicks].map((k) => { const [c, r] = k.split('-').map(Number); return { c, r }; }); fixPicks.clear(); act('undoBoxes', { round: fixRound, boxes }); } }, n ? `Undo ${n} ${n === 1 ? 'box' : 'boxes'}` : 'Undo boxes')];
+}
 function moreTab() {
-  return [h('div.card', {}, h('h2', {}, 'TV volume'), h('input', { type: 'range', min: 0, max: 1, step: .05, value: S.volume, 'aria-label': 'TV volume', onchange: (e) => act('volume', { value: Number(e.target.value) }) })),
+  if (fixing && S.host.boards) return fixTab();
+  fixing = false;
+  return [S.host.boards && h('div.card', {}, h('h2', {}, 'Contingency board editor'), h('p.dim', {}, 'Put played boxes back and reverse their points.'), h('button', { onclick: () => { fixing = true; fixRound = S.round; fixPicks.clear(); render(); scrollTo(0, 0); } }, 'Open board editor')),
+    h('div.card', {}, h('h2', {}, 'TV volume'), h('input', { type: 'range', min: 0, max: 1, step: .05, value: S.volume, 'aria-label': 'TV volume', onchange: (e) => act('volume', { value: Number(e.target.value) }) })),
     h('div.card', {}, h('h2', {}, 'Invite'), h('p', {}, S.joinUrl), h('img', { src: '/qr.svg?' + encodeURIComponent(S.joinUrl), alt: 'QR code to join', style: { width: '200px' } })),
     h('div.card', {}, h('h2', {}, 'Clues'), h('p.dim', {}, 'Changes apply to the next game you start.'), h('a', { href: '/editor#' + pin }, 'Open the clue editor')),
     S.phase !== 'lobby' && h('div.card', {}, h('h2', {}, 'Start over'), btn('End this game', 'bad', () => ask('End this game?', { note: 'Everyone goes back to the lobby and scores reset. Undo can bring it back.', ok: 'End game', danger: true }, () => { act('newGame'); tab = 'game'; })))];

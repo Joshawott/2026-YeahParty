@@ -94,7 +94,7 @@ function patch() {
   if (!c) return S.control === S.me.side ? set('mine', 'Your pick!', 'Tell the host a category and amount.') : set('', 'Buzzer', `${sideById(S, S.control)?.name} picks the next clue.`);
   if (S.paused) return set('', 'Paused');
   if (performance.now() < early && ['reading', 'open'].includes(c.stage)) { setTimeout(patch, early - performance.now() + 10); return set('early', 'Too early!', 'Wait for the green light.'); }
-  if (c.stage === 'revealed') return set(c.last?.ok && c.last.side === S.me.side ? 'mine' : '', c.last?.ok && c.last.side === S.me.side ? `+${money(c.last.amount)}` : 'Done', `Answer: ${c.a}`);
+  if (c.stage === 'revealed') return set(c.last?.ok && c.last.side === S.me.side ? 'mine' : 'told', c.last?.ok && c.last.side === S.me.side ? `+${money(c.last.amount)}` : 'Answer:', c.last?.ok && c.last.side === S.me.side ? `Answer: ${c.a}` : c.a);
   if (c.dd) return my ? set('mine', 'You\'re up!', c.stage === 'answering' ? 'Say your answer out loud.' : 'Listen to the clue.') : set('', 'Daily Double', `${who} is playing this one alone.`);
   if (c.stage === 'answering') return my ? set('mine', S.mode === 'teams' && c.player !== S.me.id ? 'Your team!' : 'Answer!', 'Say it out loud.') : set('', who, 'buzzed in first.');
   if (c.attempted.includes(S.me.side)) return set('', 'Locked out', 'You already tried this one.');

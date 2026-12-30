@@ -29,6 +29,11 @@ Free plans sleep when idle, so open the site a few minutes early. A restart or n
 
 Open the editor from the host's phone (More tab) or the address in the window. Changes apply to the next game you start. Download keeps a copy.
 
+## Fixing mistakes mid-game
+
+- **Undo**, at the top of the host's phone, reverses the last tap.
+- **More → Contingency board editor** reverses any boxes from any point in the game. Pick them, check the score changes, and they go back on the board with their points reversed.
+
 ## Music
 
 The Final music is an original 30-second tune. To use your own, save it as `public/audio/think.mp3`.
