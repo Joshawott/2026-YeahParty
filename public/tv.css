@@ -1,0 +1,65 @@
+html{font-size:min(1vw,1.78vh)}
+body{overflow:hidden;display:flex;flex-direction:column;font-size:2rem;background:radial-gradient(ellipse at 50% 0,#5a0b17,var(--night) 75%)}
+#lights{position:relative;height:5rem;flex:none;z-index:3}
+#lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#lights .bulb{transition:fill .2s,opacity .2s}
+#lights .off{fill:#3b1218;opacity:.9;filter:none!important}
+#main>*{min-height:0}
+#main{flex:1;min-height:0;position:relative;z-index:1;padding:0 2rem 1rem;display:grid}
+/* lobby */
+.lobby{display:grid;grid-template-columns:33rem 1fr;gap:3rem;align-items:center;min-height:0}
+.lobby h1{font-size:6.6rem;color:var(--gold);text-transform:uppercase;text-shadow:0 .4rem 0 #3a0508;overflow-wrap:anywhere}
+.join{margin-top:2rem;background:#fff;color:#4a0710;border-radius:1.6rem;padding:1.4rem;width:26rem;text-align:center}
+.join img{width:100%;display:block}
+.url{margin-top:1.2rem;font-size:1.7rem;overflow-wrap:anywhere;color:var(--ice);max-width:33rem}
+.crowd{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;align-content:center}
+.teams{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1.4rem}
+.team{background:rgba(0,0,0,.28);border-radius:1.4rem;padding:1.2rem;min-height:18rem}
+.team h2{font-size:2.6rem;color:var(--gold);margin-bottom:.8rem}
+.team .crowd{gap:1rem 1.6rem;justify-content:flex-start}
+.kid{display:flex;flex-direction:column;align-items:center;font-size:1.7rem;animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+.kid .avatar{font-size:5.4rem;width:7.4rem;height:7.4rem;animation:bob 1.7s ease-in-out infinite alternate;animation-delay:var(--d)}
+.team .kid .avatar{font-size:3.6rem;width:5rem;height:5rem}.team .kid{font-size:1.4rem}
+.off-line{opacity:.4}
+.waiting{font-size:3rem;color:var(--dim)}
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1.15fr repeat(5,1fr);gap:.6rem;background:#17020a;padding:.6rem;border-radius:.6rem;min-height:0}
+.board>div{background:linear-gradient(#b51326,#8f0c1b);display:grid;place-items:center;text-align:center;min-height:0;overflow:hidden;border-radius:.2rem}
+.board .cat{font:400 2.3rem/1.08 var(--num);text-transform:uppercase;padding:.5rem;background:linear-gradient(#12694a,#0c4c36);border-top:.55rem solid #fff;text-shadow:.15rem .15rem 0 #042418;overflow-wrap:anywhere}
+.board .val{font:400 5.4rem/1 var(--num);color:var(--gold);text-shadow:.3rem .3rem 0 #3a0508}
+.board .used{background:#5c0813}
+.fresh .val{animation:pop .35s backwards;animation-delay:var(--d)}
+/* clue */
+.clue{background:linear-gradient(#b51326,#8a0b19);border:.7rem solid #17020a;outline:.3rem solid var(--gold);border-radius:1rem;display:grid;grid-template-rows:auto 1fr auto;text-align:center;padding:1.6rem 5rem;min-height:0;transform-origin:var(--ox,50%) var(--oy,50%)}
+.enter{animation:zoom .45s cubic-bezier(.2,.8,.3,1)}
+.clue .top{font:400 2.4rem/1.2 var(--num);color:var(--gold);text-transform:uppercase}
+.clue .mid{display:flex;align-items:center;justify-content:center;gap:4rem;min-height:0}
+.clue .q{font-size:var(--fs,4.6rem);line-height:1.25;text-shadow:.25rem .25rem 0 #3a0508;text-wrap:balance;overflow-wrap:anywhere}
+.clue .pic{max-width:42rem;max-height:34rem;min-width:0;border:.6rem solid #fff;border-radius:.6rem;object-fit:contain}
+.clue .low{min-height:9rem;display:grid;place-items:center}
+.ans{font:400 5rem/1.1 var(--num);color:var(--gold);text-shadow:.25rem .25rem 0 #3a0508;animation:pop .35s}
+.who{display:flex;align-items:center;gap:1.4rem;background:var(--gold);color:#3a0508;font:400 4rem/1 var(--num);padding:1rem 2.4rem;border-radius:1rem;animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
+.note{font-size:2.4rem;color:var(--ice)}
+.big{align-content:center;grid-template-rows:none;gap:2rem}
+.big h1{font-size:12rem;color:var(--gold);text-transform:uppercase;text-shadow:.5rem .5rem 0 #3a0508}
+.big h2{font-size:7rem;text-transform:uppercase}
+.big .who{justify-self:center}
+.dd{background:repeating-linear-gradient(115deg,#a30f20 0 9rem,#8d0c1b 9rem 18rem)}
+/* results */
+.over{align-content:end;display:grid;gap:1.4rem;overflow:hidden;text-align:center}
+.over h1{font-size:6.4rem;color:var(--gold)}
+.ranks{display:flex;justify-content:center;align-items:flex-end;gap:2rem}
+.rank{width:25rem;background:linear-gradient(#b51326,#6d0915);border-radius:1.4rem 1.4rem 0 0;padding:1.2rem 1rem;height:var(--h);animation:rise .8s backwards;animation-delay:var(--d)}
+.rank .avatar{font-size:5rem;width:7rem;height:7rem}.rank h2{font-size:3.4rem;margin:.6rem 0}.rank .num{font-size:3.6rem;color:var(--gold)}
+/* podiums */
+#podiums{flex:none;display:flex;gap:.8rem;justify-content:center;padding:0 2rem 1.4rem;z-index:2;position:relative}
+.pod{flex:1 1 0;min-width:0;max-width:26rem;background:rgba(0,0,0,.4);border-radius:.8rem;border-bottom:.5rem solid transparent;padding:.8rem;display:grid;grid-template-columns:auto 1fr;gap:0 1rem;align-items:center;transition:transform .2s,background .2s}
+.pod .avatar{grid-row:span 2;font-size:3rem;width:4.4rem;height:4.4rem}
+.pod .nm{font-size:1.6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{font:400 2.7rem/1.1 var(--num);color:var(--gold)}.pod .sc.neg{color:#ff9d8f}
+.pod.ctl{border-color:var(--gold)}.pod.hot{background:var(--green);transform:translateY(-1.2rem) scale(1.05)}.pod.out{opacity:.45}
+.many .pod{grid-template-columns:1fr;text-align:center;justify-items:center;padding:.5rem .2rem}.many .pod .avatar{grid-row:auto;font-size:2.2rem;width:3.2rem;height:3.2rem}.many .pod .nm{font-size:1.25rem;max-width:100%}.many .pod .sc{font-size:1.9rem}
+#paused{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,2,6,.72);font:400 12rem var(--num);color:var(--ice)}
+#begin{position:fixed;inset:0;z-index:30;border-radius:0;background:rgba(30,3,9,.93);display:grid;place-content:center;gap:2rem;color:var(--cream)}
+#begin span{font-size:8rem;color:var(--gold)}#begin small{font-size:2.2rem}
+@keyframes pop{from{transform:scale(0)}}@keyframes bob{to{transform:translateY(-.8rem) rotate(4deg)}}@keyframes zoom{from{transform:scale(.12);opacity:.4}}@keyframes rise{from{transform:translateY(100%);opacity:0}}

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: jingle-jeopardy
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=optional
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST_PIN # Render asks for this during setup. Use 6 or more digits.
+        sync: false
