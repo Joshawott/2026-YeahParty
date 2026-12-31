@@ -49,7 +49,7 @@ function checkPin(pin) {
 }
 
 // ---------- http ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.webm': 'audio/webm', '.txt': 'text/plain' };
 const PAGES = { '/': 'play.html', '/tv': 'tv.html', '/host': 'host.html', '/editor': 'editor.html' };
 const send = (res, code, body, type = 'text/plain', extra = {}) => { res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', ...extra }); res.end(body); };
 const json = (res, code, v) => send(res, code, JSON.stringify(v), 'application/json');
@@ -67,9 +67,12 @@ function serve(res, dir, name) {
 }
 const imageType = (b) => b.subarray(0, 3).toString('hex') === 'ffd8ff' ? '.jpg' : b.subarray(1, 4).toString() === 'PNG' ? '.png' : b.subarray(0, 4).toString() === 'GIF8' ? '.gif' : b.subarray(8, 12).toString() === 'WEBP' ? '.webp' : null;
 
+const soundType = (b) => b.subarray(0, 3).toString() === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) ? '.mp3' : b.subarray(8, 12).toString() === 'WAVE' ? '.wav' : b.subarray(0, 4).toString() === 'OggS' ? '.ogg' : b.subarray(4, 8).toString() === 'ftyp' ? '.m4a' : b.subarray(0, 4).toString('hex') === '1a45dfa3' ? '.webm' : null;
+
 function cleanClues(x) {
   const str = (v, n) => String(v ?? '').trim().slice(0, n);
-  const clue = (c) => ({ q: str(c?.q, 400), a: str(c?.a, 200), img: /^\/(clues|uploads)\/[\w.-]+$/.test(c?.img) ? c.img : '' });
+  const media = (v) => (/^\/(clues|uploads)\/[\w.-]+$/.test(v) ? v : '');
+  const clue = (c) => ({ q: str(c?.q, 400), a: str(c?.a, 200), img: media(c?.img), aimg: media(c?.aimg), snd: media(c?.snd) });
   if (x?.rounds?.length !== 2 || x.rounds.some((r) => r?.categories?.length !== 6 || r.categories.some((c) => c?.clues?.length !== 5))) throw new GameError('That file isn\'t a full game: it needs 2 boards of 6 categories with 5 clues each.');
   return { title: str(x.title, 40) || 'Jingle Jeopardy', rounds: x.rounds.map((r) => ({ categories: r.categories.map((c) => ({ name: str(c.name, 50), clues: c.clues.map(clue) })) })), final: { category: str(x.final?.category, 50), ...clue(x.final) } };
 }
@@ -87,8 +90,8 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true, inProgress: game.g.phase !== 'lobby' });
       }
       if (p === '/api/upload' && req.method === 'POST') {
-        const buf = await body(req, 8e6), ext = imageType(buf);
-        if (!ext) throw new GameError('Use a JPG, PNG, GIF or WebP picture.');
+        const buf = await body(req, 8e6), ext = imageType(buf) || soundType(buf);
+        if (!ext) throw new GameError('Use a JPG, PNG, GIF or WebP picture, or an MP3, WAV, OGG or M4A sound.');
         const name = randomBytes(8).toString('hex') + ext;
         fs.writeFileSync(path.join(UPLOADS, name), buf);
         return json(res, 200, { url: '/uploads/' + name });

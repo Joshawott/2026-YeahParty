@@ -121,3 +121,11 @@ test('board editor: daily double bets, the clue being played, and an earlier boa
   h('pick', dd); h('wager', { side: own.id, amount: 300 }); h('ddShow'); h('ddClock'); h('judge', { ok: true }); h('nextRound');
   const ctl = game.g.control; h('undoBoxes', { round: 0, boxes: [dd] }); assert.equal(score(own), 0); assert.equal(game.g.control, ctl); assert.equal(game.g.round, 1);
 });
+test('sound clues and answer pictures: host controls the sound, the picture stays hidden until reveal', () => {
+  const { game, h, find } = setup(); h('start'); const p = find(false);
+  Object.assign(game.g.boards[0].cells[p.c][p.r], { snd: '/uploads/x.mp3', aimg: '/uploads/a.png' });
+  h('pick', p); assert.equal(game.publicView().clue.aimg, ''); assert.equal(game.publicView().clue.plays, 0);
+  h('playSound'); h('open'); h('playSound'); assert.equal(game.publicView().clue.plays, 2);
+  h('reveal'); assert.equal(game.publicView().clue.aimg, '/uploads/a.png');
+  h('back'); h('pick', find(false)); assert.throws(() => h('playSound'));
+});

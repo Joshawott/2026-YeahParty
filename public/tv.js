@@ -1,5 +1,5 @@
 import { h, $, money, avatar, sideIcon, sideMembers, sideById, Clock, connect, snow, keepAwake } from './common.js';
-import { initAudio, play, music, setVolume } from './sound.js';
+import { initAudio, play, music, setVolume, loadClip, playClip, stopClip } from './sound.js';
 
 const clock = new Clock();
 let S = null, sound = false, lastFx = null, sceneKey = '', bodyKey = '';
@@ -28,7 +28,7 @@ function lobby() {
   return h('div.lobby', {}, join, crowd);
 }
 function board(fresh) {
-  const b = S.board, cells = b.categories.map((c) => h('div.cat', {}, c));
+  const b = S.board, cells = b.categories.map((c) => h('div.cat', { class: c.length > 24 ? 'long' : '' }, c));
   b.values.forEach((v, r) => b.categories.forEach((_, c) => cells.push(h('div', { class: b.used[c][r] ? 'used' : '' }, b.used[c][r] ? '' : h('span.val', { style: { '--d': `${((c * 5 + r) * 7 % 30) * 50}ms` } }, '$' + v)))));
   return h('div.board', { class: fresh ? 'fresh' : '' }, cells);
 }
@@ -38,7 +38,7 @@ function clue(enter) {
   const c = S.clue, name = sideById(S, c.side)?.name;
   if (c.stage === 'wager') return h('div.clue.big.dd', { class: enter }, h('h1', {}, 'Daily Double'), tag(c.side), h('p.note', {}, c.betIn ? 'Bet is in!' : `${name}, enter your bet on your phone`));
   const low = c.stage === 'revealed' ? h('div.ans', {}, c.a) : c.stage === 'answering' ? tag(c.side, c.player) : c.last && !c.last.ok ? h('p.note', {}, `Not ${sideById(S, c.last.side)?.name ?? 'them'}. Anyone else?`) : c.dd ? h('p.note', {}, `${name} bet ${money(c.wager)}`) : c.stage === 'open' ? h('p.note', {}, 'Buzz now!') : null;
-  return h('div.clue', { class: enter, style: { '--ox': `${(c.c + .5) / 6 * 100}%`, '--oy': `${(c.r + 1.5) / 6 * 100}%` } }, h('div.top', {}, `${c.category} · ${c.dd ? 'Daily Double' : money(c.value)}`), card(c.q, c.img), h('div.low', {}, low));
+  return h('div.clue', { class: enter, style: { '--ox': `${(c.c + .5) / 6 * 100}%`, '--oy': `${(c.r + 1.5) / 6 * 100}%` } }, h('div.top', {}, `${c.category} · ${c.dd ? 'Daily Double' : money(c.value)}`), card(c.q, c.aimg || c.img), h('div.low', {}, low));
 }
 function final(enter) {
   const f = S.final, cur = f.current;
@@ -73,7 +73,15 @@ function render(s) {
   setVolume(s.volume);
   if (lastFx === null) lastFx = s.fx?.id ?? 0;
   if (s.fx && s.fx.id !== lastFx) { lastFx = s.fx.id; if (sound) play(s.fx.name); }
-  tunes();
+  tunes(); clips();
+}
+let lastPlay = { key: '', n: 0 };
+function clips() {
+  const c = S.clue, key = c?.snd ? `${S.round}-${c.c}-${c.r}` : '';
+  if (key !== lastPlay.key) { lastPlay = { key, n: 0 }; loadClip(c?.snd ?? ''); }
+  if (!key) return;
+  if (c.plays > lastPlay.n && sound) playClip(c.snd); else if (c.stage === 'answering' && c.plays === lastPlay.n) stopClip();
+  lastPlay.n = c.plays;
 }
 function tunes() {
   if (!sound || !S) return;

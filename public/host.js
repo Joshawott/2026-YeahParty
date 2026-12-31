@@ -44,7 +44,7 @@ function gameTab() {
       !!left && btn(`${next} now`, '', () => ask(next + '?', { note: `${left} clues are still on the board.`, ok: 'Go' }, () => act('nextRound')))];
   }
   if (S.phase === 'clue') {
-    const card = h('div.card', {}, h('p.dim', {}, `${c.category} · ${c.dd ? 'Daily Double' + (H.clue.wager !== null ? ' · bet ' + money(H.clue.wager) : '') : money(c.value)}`), h('p.q', {}, H.clue.q), c.img && h('img', { src: c.img, alt: '' }), h('div.key', {}, h('small', {}, 'Answer'), H.clue.a));
+    const card = h('div.card', {}, h('p.dim', {}, `${c.category} · ${c.dd ? 'Daily Double' + (H.clue.wager !== null ? ' · bet ' + money(H.clue.wager) : '') : money(c.value)}`), h('p.q', {}, H.clue.q), c.img && h('img', { src: c.img, alt: '' }), h('div.key', {}, h('small', {}, 'Answer'), H.clue.a, H.clue.aimg && h('img', { src: H.clue.aimg, alt: '' })), c.snd && btn(c.plays ? 'Play sound again' : 'Play sound', 'good', () => act('playSound')));
     const name = sideById(S, c.side)?.name, who = S.players.find((p) => p.id === c.player)?.name;
     const pause = S.paused ? btn('Resume', 'good', () => act('resume')) : btn('Pause', '', () => act('pause'), { disabled: !S.timer || S.timer.expired });
     const reveal = btn('Show answer', '', () => act('reveal'));

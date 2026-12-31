@@ -46,6 +46,22 @@ const FX = {
 };
 export function play(name) { if (ctx && FX[name]) FX[name](ctx.currentTime + .02); }
 
+// ---------- sound clues ----------
+let clip, clipUrl, clipSrc;
+export async function loadClip(src) {
+  if (src === clipSrc) return;
+  stopClip(); clipSrc = src; if (clipUrl) URL.revokeObjectURL(clipUrl); clipUrl = null;
+  if (!src) return;
+  const blob = await fetch(src).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  if (blob && clipSrc === src) clipUrl = URL.createObjectURL(blob);
+}
+export async function playClip(src) {
+  await loadClip(src); for (let i = 0; !clipUrl && i < 30 && clipSrc === src; i++) await new Promise((ok) => setTimeout(ok, 100));
+  if (!clipUrl || clipSrc !== src) return false;
+  stopClip(); clip = new Audio(clipUrl); clip.volume = volume; return clip.play().then(() => true, () => false);
+}
+export function stopClip() { clip?.pause(); clip = null; }
+
 // ---------- music ----------
 // 15 bars of 4/4 at 120 bpm = exactly 30 seconds. One symbol per eighth note.
 const THINK_TUNE = `A5 .  F5 .  D5 E5 F5 .  | E5 .  .  D5 A4 .  .  .  | B4 .  D5 .  G5 F5 D5 .  | E5 .  .  .  .  G5 E5 C5

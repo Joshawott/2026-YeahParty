@@ -27,7 +27,7 @@ Free plans sleep when idle, so open the site a few minutes early. A restart or n
 
 ## Clues
 
-Open the editor from the host's phone (More tab) or the address in the window. Changes apply to the next game you start. Download keeps a copy.
+Open the editor from the host's phone (More tab) or the address in the window. Changes apply to the next game you start. Each clue can have a picture, a sound (you start it from the host's phone) and an answer picture that appears with the answer. Download keeps a copy with all of them inside, and Load file brings it back on any computer.
 
 ## Fixing mistakes mid-game
 
